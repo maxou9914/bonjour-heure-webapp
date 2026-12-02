@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bonjour</title>
   <style>
+    :root {
+      --fond-debut: #1e3c72;
+      --fond-fin: #2a5298;
+      --texte: #ffffff;
+      --texte-secondaire: rgba(255, 255, 255, 0.75);
+      --carte: rgba(255, 255, 255, 0.12);
+      --carte-bord: rgba(255, 255, 255, 0.25);
+    }
+    body.theme-clair {
+      --fond-debut: #f6d365;
+      --fond-fin: #fda085;
+      --texte: #2b2b2b;
+      --texte-secondaire: rgba(43, 43, 43, 0.7);
+      --carte: rgba(255, 255, 255, 0.55);
+      --carte-bord: rgba(255, 255, 255, 0.8);
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       min-height: 100vh;
@@ -13,31 +29,100 @@
       align-items: center;
       justify-content: center;
       font-family: "Segoe UI", system-ui, sans-serif;
-      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-      color: #fff;
+      background: linear-gradient(135deg, var(--fond-debut) 0%, var(--fond-fin) 100%);
+      color: var(--texte);
       text-align: center;
+      transition: background 0.6s ease, color 0.6s ease;
     }
     h1 { font-size: 4rem; margin-bottom: 1rem; }
     #heure { font-size: 2.5rem; font-variant-numeric: tabular-nums; opacity: 0.9; }
-    #date { font-size: 1.2rem; margin-top: 0.75rem; opacity: 0.7; }
+    #date { font-size: 1.2rem; margin-top: 0.75rem; color: var(--texte-secondaire); }
+    #villes {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+    .ville {
+      background: var(--carte);
+      border: 1px solid var(--carte-bord);
+      border-radius: 12px;
+      padding: 0.75rem 1.25rem;
+      min-width: 130px;
+      backdrop-filter: blur(6px);
+    }
+    .ville .nom { font-size: 0.85rem; color: var(--texte-secondaire); text-transform: uppercase; letter-spacing: 0.05em; }
+    .ville .h { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+    #theme-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--carte);
+      color: var(--texte);
+      border: 1px solid var(--carte-bord);
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      font-size: 1rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    #theme-btn:hover { opacity: 0.85; }
   </style>
 </head>
 <body>
-  <h1>👋 Bonjour !</h1>
+  <button id="theme-btn" title="Changer de thème">🌙 Thème clair</button>
+  <h1 id="salutation">👋 Bonjour !</h1>
   <div id="heure">--:--:--</div>
   <div id="date"></div>
+  <div id="villes"></div>
   <script>
+    const VILLES = [
+      { nom: "Paris", fuseau: "Europe/Paris" },
+      { nom: "New York", fuseau: "America/New_York" },
+      { nom: "Tokyo", fuseau: "Asia/Tokyo" },
+      { nom: "Sydney", fuseau: "Australia/Sydney" }
+    ];
+
+    const conteneur = document.getElementById("villes");
+    VILLES.forEach(v => {
+      const carte = document.createElement("div");
+      carte.className = "ville";
+      carte.innerHTML = `<div class="nom">${v.nom}</div><div class="h" data-fuseau="${v.fuseau}">--:--:--</div>`;
+      conteneur.appendChild(carte);
+    });
+
+    function salutation(h) {
+      if (h < 6) return "🌙 Bonne nuit !";
+      if (h < 12) return "🌅 Bonjour !";
+      if (h < 18) return "☀️ Bon après-midi !";
+      return "🌆 Bonsoir !";
+    }
+
     function maj() {
       const maintenant = new Date();
+      const h = maintenant.getHours();
+      document.getElementById("salutation").textContent = salutation(h);
       document.getElementById("heure").textContent =
         maintenant.toLocaleTimeString("fr-FR");
       document.getElementById("date").textContent =
         maintenant.toLocaleDateString("fr-FR", {
           weekday: "long", year: "numeric", month: "long", day: "numeric"
         });
+      document.querySelectorAll(".ville .h").forEach(el => {
+        el.textContent = maintenant.toLocaleTimeString("fr-FR", {
+          timeZone: el.dataset.fuseau, hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+      });
     }
     maj();
     setInterval(maj, 1000);
+
+    const btn = document.getElementById("theme-btn");
+    btn.addEventListener("click", () => {
+      const clair = document.body.classList.toggle("theme-clair");
+      btn.textContent = clair ? "🌞 Thème sombre" : "🌙 Thème clair";
+    });
   </script>
 </body>
 </html>
